@@ -1,0 +1,147 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #0b1020;
+  color: #e6ebff;
+}
+
+/* Library */
+.library {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+.library a {
+  color: #4cc9f0;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.card {
+  display: block;
+  padding: 20px;
+  border: 1px solid #2a3760;
+  border-radius: 12px;
+  background: #141b33;
+  color: inherit !important;
+  text-decoration: none;
+}
+.card:hover {
+  border-color: #4cc9f0;
+}
+.card h2 {
+  margin: 12px 0 8px;
+  font-size: 20px;
+}
+.card p {
+  margin: 0 0 12px;
+  color: #b4bcda;
+  line-height: 1.4;
+}
+.card small {
+  color: #8a94b8;
+}
+.tag {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: #24304f;
+  color: #4cc9f0;
+  font-size: 12px;
+}
+
+/* Board */
+.board {
+  position: fixed;
+  inset: 0;
+}
+.board-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--tl-color-panel, #fff);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  pointer-events: all;
+  font-size: 13px;
+}
+
+/* Scene shape */
+.scene {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0b1020;
+  color: #e6ebff;
+  font: 14px system-ui, sans-serif;
+}
+.scene[data-interactive='true'] {
+  outline: 3px solid #4cc9f0;
+}
+.scene:fullscreen {
+  border-radius: 0;
+  outline: none;
+}
+.scene-missing {
+  align-items: center;
+  justify-content: center;
+  color: #ef476f;
+}
+.scene-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  background: #141b33;
+}
+.scene-hint {
+  flex: 1;
+  color: #8a94b8;
+  font-size: 12px;
+}
+.scene-canvas {
+  flex: 1;
+  min-height: 0;
+}
+.scene[data-interactive='true'] .scene-canvas {
+  pointer-events: all;
+  cursor: grab;
+}
+.scene button {
+  min-width: 34px;
+  height: 30px;
+  border: 1px solid #2a3760;
+  border-radius: 6px;
+  background: #24304f;
+  color: #e6ebff;
+  cursor: pointer;
+  pointer-events: all;
+}
+.scene button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.scene-controls {
+  align-items: flex-start;
+  min-height: 62px;
+}
+.scene-count {
+  padding-top: 6px;
+  color: #8a94b8;
+  font-variant-numeric: tabular-nums;
+}
+.scene-controls p {
+  flex: 1;
+  margin: 4px 0 0;
+  line-height: 1.4;
+  color: #b4bcda;
+}
+.scene-controls p strong {
+  color: #ffd166;
+}
