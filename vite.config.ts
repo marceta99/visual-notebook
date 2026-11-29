@@ -2,17 +2,33 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
+import { BOARD_KEY } from './src/boardKey.ts'
 
-// Dev-only store for whiteboard state: GET/PUT /__board/<slug> <-> src/boards/<slug>/board.json.
+// Dev-only store for whiteboard state: GET/PUT /__board/<key> <-> src/boards/<key>/board.json, key = project or project/feature.
 // The file is never imported by the app, so writing it does not trigger a reload.
 function boardStore(): Plugin {
   return {
     name: 'board-store',
     configureServer(server) {
+      // Live sync: tell open pages when board.json is changed by someone else (e.g. `npm run board:note`).
+      // Our own PUT writes are recognised by content and skipped.
+      const lastWritten = new Map<string, string>()
+      const onFile = (path: string) => {
+        const m = path.replace(/\\/g, '/').match(/\/src\/boards\/(.+)\/board\.json$/)
+        if (!m || !BOARD_KEY.test(m[1])) return
+        try {
+          if (readFileSync(path, 'utf8') === lastWritten.get(m[1])) return
+        } catch {
+          return
+        }
+        server.ws.send({ type: 'custom', event: 'board:changed', data: { key: m[1] } })
+      }
+      server.watcher.on('change', onFile).on('add', onFile)
+
       server.middlewares.use('/__board', (req, res) => {
-        const slug = (req.url ?? '').split('?')[0].slice(1)
-        const dir = join(server.config.root, 'src/boards', slug)
-        if (!/^[a-z0-9-]+$/.test(slug) || !existsSync(dir)) {
+        const key = (req.url ?? '').split('?')[0].slice(1)
+        const dir = join(server.config.root, 'src/boards', key)
+        if (!BOARD_KEY.test(key) || !existsSync(dir)) {
           res.statusCode = 404
           return res.end()
         }
@@ -27,7 +43,9 @@ function boardStore(): Plugin {
           req.on('end', () => {
             try {
               const data = JSON.parse(Buffer.concat(chunks).toString())
-              writeFileSync(file, JSON.stringify(data, null, 1) + '\n')
+              const text = JSON.stringify(data, null, 1) + '\n'
+              lastWritten.set(key, text)
+              writeFileSync(file, text)
               res.statusCode = 204
             } catch {
               res.statusCode = 400

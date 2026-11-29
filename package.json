@@ -6,14 +6,27 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
-    "test": "node --test src/path.test.ts"
+    "board:read": "node scripts/board-read.ts",
+    "board:note": "node scripts/board-note.ts",
+    "test": "node --test src/path.test.ts src/boardKey.test.ts scripts/board-read.test.ts"
   },
   "dependencies": {
+    "@iconify-json/logos": "^1.2.21",
+    "@iconify-json/lucide": "^1.2.161",
+    "@iconify-json/mdi": "^1.2.3",
+    "@iconify/react": "^6.0.4",
+    "@iconify/utils": "^3.1.7",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "@xyflow/react": "^13.0.3",
+    "mermaid": "^12.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.5",
+    "recharts": "^3.11.2",
+    "remark-gfm": "^4.0.1",
     "three": "^0.187.0",
     "tldraw": "^5.6.0"
   },

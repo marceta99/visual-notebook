@@ -9,7 +9,8 @@ createRoot(document.getElementById('root')!).render(
   <BrowserRouter>
     <Routes>
       <Route path="/" element={<Library />} />
-      <Route path="/:slug" element={<BoardPage />} />
+      <Route path="/:project" element={<BoardPage />} />
+      <Route path="/:project/:feature" element={<BoardPage />} />
     </Routes>
   </BrowserRouter>,
 )

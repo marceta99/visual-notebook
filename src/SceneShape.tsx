@@ -1,7 +1,7 @@
 import { OrbitControls } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
-import { BaseBoxShapeUtil, HTMLContainer, T, useEditor, useIsEditing, type TLShape } from 'tldraw'
+import { BaseBoxShapeUtil, HTMLContainer, T, useEditor, useIsEditing, useValue, type TLShape } from 'tldraw'
 import { boards, type SceneModule } from './boards'
 import { palette } from './kit'
 
@@ -50,6 +50,11 @@ export class SceneShapeUtil extends BaseBoxShapeUtil<SceneShape> {
 
 function ScenePlayer({ shape, scene }: { shape: SceneShape; scene: SceneModule }) {
   const editor = useEditor()
+  // The canvas is drawn at its unscaled size and tldraw zooms it with a CSS transform, so render
+  // at (screen dpr x board zoom) to stay sharp. Rounded to 0.5 so zooming doesn't re-render every frame.
+  // ponytail: capped at 3, raise if very high zoom still looks soft (costs GPU on boards with many scenes).
+  const zoom = useValue('zoom', () => editor.getZoomLevel(), [editor])
+  const dpr = Math.min(3, Math.max(1, Math.ceil(window.devicePixelRatio * zoom * 2) / 2))
   const editing = useIsEditing(shape.id)
   const root = useRef<HTMLDivElement>(null)
   const [fullscreen, setFullscreen] = useState(false)
@@ -88,7 +93,9 @@ function ScenePlayer({ shape, scene }: { shape: SceneShape; scene: SceneModule }
     <div ref={root} className="scene" data-interactive={interactive}>
       <div className="scene-bar">
         <strong>{scene.title}</strong>
-        <span className="scene-hint">{interactive ? 'drag to orbit · scroll to zoom · Esc to exit' : 'double-click to orbit'}</span>
+        <span className="scene-hint">
+          {scene.diagram ? '' : interactive ? 'drag to orbit · scroll to zoom · Esc to exit' : 'double-click to orbit'}
+        </span>
         <button
           onPointerDown={handled}
           onClick={() => (fullscreen ? document.exitFullscreen() : root.current!.requestFullscreen())}
@@ -99,13 +106,17 @@ function ScenePlayer({ shape, scene }: { shape: SceneShape; scene: SceneModule }
       </div>
       <div className="scene-canvas" onPointerDown={interactive ? handled : undefined}>
         {/* offsetSize: measure the unscaled box, because tldraw zooms shapes with a CSS transform */}
-        <Canvas resize={{ offsetSize: true }} camera={{ position: scene.camera ?? [0, 2, 13], fov: 45 }} dpr={[1, 2]}>
-          <color attach="background" args={[palette.bg]} />
-          <ambientLight intensity={1.2} />
-          <directionalLight position={[5, 8, 6]} intensity={1.5} />
-          <OrbitControls enabled={interactive} makeDefault />
-          <Scene step={current} />
-        </Canvas>
+        {scene.diagram ? (
+          <Scene step={current} interactive={interactive} />
+        ) : (
+          <Canvas resize={{ offsetSize: true }} camera={{ position: scene.camera ?? [0, 2, 13], fov: 45 }} dpr={dpr}>
+            <color attach="background" args={[palette.bg]} />
+            <ambientLight intensity={1.2} />
+            <directionalLight position={[5, 8, 6]} intensity={1.5} />
+            <OrbitControls enabled={interactive} makeDefault />
+            <Scene step={current} />
+          </Canvas>
+        )}
       </div>
       <div className="scene-bar scene-controls">
         <button onPointerDown={handled} onClick={() => go(current - 1)} disabled={current === 0} title="Previous step">◀</button>
