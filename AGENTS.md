@@ -61,7 +61,7 @@ Every `docs/*.md` file shows up on the board as a rendered markdown card (GFM: t
 
 ## Choosing a visual style
 
-The user picks the style per request. When they do not say, pick the simplest one that teaches the point.
+The user picks the style per request. When they do not say, ask before writing, and recommend the simplest one that teaches the point (usually Plain 2D). Use 3D only when the user asks for it.
 
 | Style | Use | Library |
 |---|---|---|
@@ -98,9 +98,9 @@ Imports are `../../../../` from a feature scene and `../../../` from a project s
 
 ## Writing a diagram (2D)
 
-A scene file that exports `diagram = true` renders HTML/SVG instead of three.js. It uses the same step player and has no camera. `SceneProps` also gives `interactive` (true after the user double-clicks the card, or in fullscreen). Pass it to React Flow so the diagram only pans and zooms then.
+A scene file that exports `diagram = true` renders HTML/SVG instead of three.js. It uses the same step player and has no camera. **Static diagram:** leave out `steps` and the card shows only the picture, with no player. Ask the user whether they want a static picture or a step walkthrough; static is the default for "how is X wired". Example of a static React Flow diagram: `src/boards/idea-generator/nightly-flow` (when present). `SceneProps` also gives `interactive` (true after the user double-clicks the card, or in fullscreen). Pass it to React Flow so the diagram only pans and zooms then.
 
-- **React Flow:** `<Flow nodes edges interactive={interactive} />`, built with `iconNode(id, x, y, { icon, title, lines?, active? })` and `flowEdge(from, to, active)`. Active edges animate. Example: `examples/icons-2d`.
+- **React Flow:** `<Flow nodes edges interactive={interactive} />`, built with `iconNode(id, x, y, { icon, title, lines?, active? })` and `flowEdge(from, to, active)`. Active edges animate. The user can drag nodes (no double-click needed); positions are remembered per diagram in the browser's localStorage. Mermaid lays nodes out itself, so prefer React Flow when the user wants to arrange nodes by hand. Example: `examples/icons-2d`.
 - **Mermaid:** `<Mermaid code={codeForStep(step)} />`, where the scene builds the Mermaid code per step and highlights through `classDef`/`class` or a `rect` in sequence diagrams. Example: `examples/plain-2d`.
 - **Recharts:** import from `recharts`, set `isAnimationActive={false}`, and use the `palette` colours. Example: `examples/data-chart`.
 - **Custom SVG:** `src/diagram.tsx` has `Diagram` (the SVG root, scales to fit), `Box`, `Arrow` and `Note`.

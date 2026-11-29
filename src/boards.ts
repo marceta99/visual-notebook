@@ -7,7 +7,7 @@ export type FeatureMeta = ProjectMeta & { created: string }
 export type SceneModule = {
   default: ComponentType<SceneProps>
   title: string
-  steps: Step[]
+  steps?: Step[] // omit for a static diagram: no step player
   camera?: Vec3
   /** true = a 2D diagram (SVG / HTML) instead of a 3D scene. Same step player, no <Canvas>. */
   diagram?: boolean

@@ -61,9 +61,9 @@ function ScenePlayer({ shape, scene }: { shape: SceneShape; scene: SceneModule }
   const [step, setStep] = useState(0)
   const [playing, setPlaying] = useState(false)
 
-  const { steps, default: Scene } = scene
+  const { steps = [], default: Scene } = scene
   const last = steps.length - 1
-  const current = Math.min(step, last) // steps may shrink on hot reload
+  const current = Math.max(0, Math.min(step, last)) // steps may shrink on hot reload
   const interactive = editing || fullscreen
 
   useEffect(() => {
@@ -104,7 +104,13 @@ function ScenePlayer({ shape, scene }: { shape: SceneShape; scene: SceneModule }
           ⛶
         </button>
       </div>
-      <div className="scene-canvas" onPointerDown={interactive ? handled : undefined}>
+      {/* Nodes of a React Flow diagram drag without entering edit mode; elsewhere the card moves. */}
+      <div
+        className="scene-canvas"
+        onPointerDown={(e) => {
+          if (interactive || (e.target as Element).closest('.react-flow__node')) handled(e)
+        }}
+      >
         {/* offsetSize: measure the unscaled box, because tldraw zooms shapes with a CSS transform */}
         {scene.diagram ? (
           <Scene step={current} interactive={interactive} />
@@ -118,7 +124,7 @@ function ScenePlayer({ shape, scene }: { shape: SceneShape; scene: SceneModule }
           </Canvas>
         )}
       </div>
-      <div className="scene-bar scene-controls">
+      {steps.length > 0 && <div className="scene-bar scene-controls">
         <button onPointerDown={handled} onClick={() => go(current - 1)} disabled={current === 0} title="Previous step">◀</button>
         <button
           onPointerDown={handled}
@@ -135,7 +141,7 @@ function ScenePlayer({ shape, scene }: { shape: SceneShape; scene: SceneModule }
         <p>
           <strong>{steps[current]?.title}</strong> {steps[current]?.text}
         </p>
-      </div>
+      </div>}
     </div>
   )
 }
