@@ -12,6 +12,8 @@ A personal Miro-style workspace on a whiteboard (tldraw). Each board can hold 3D
 
 The loop: the user asks for a visual or a note, you write it as files, the browser hot-reloads, and you iterate together.
 
+**From another project.** The user's global skill `/marceta-visual-notebook` (`~/.claude/skills/marceta-visual-notebook/SKILL.md`) lets an agent running in any other folder add a board here: it reads this file, reads the source project's code, and writes the board into `src/boards/<project>/<feature>`. When you change the board layout or workflow rules here, check that the skill still matches.
+
 ## First run on a new machine
 
 ```
