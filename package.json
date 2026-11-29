@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",
+    "setup": "node scripts/setup.ts",
     "board:read": "node scripts/board-read.ts",
     "board:note": "node scripts/board-note.ts",
     "test": "node --test src/path.test.ts src/boardKey.test.ts scripts/board-read.test.ts"
