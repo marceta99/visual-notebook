@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { BaseBoxShapeUtil, HTMLContainer, T, useIsEditing, type TLShape } from 'tldraw'
@@ -13,7 +14,7 @@ declare module 'tldraw' {
 
 type DocShape = TLShape<'doc'>
 
-/** A markdown file (src/boards/<key>/docs/<doc>.md) as a read-only card. Double-click to scroll its text. */
+/** A markdown file (src/boards/<key>/docs/<doc>.md) as a card. Double-click to scroll, select and copy its text, or edit it. */
 export class DocShapeUtil extends BaseBoxShapeUtil<DocShape> {
   static override type = 'doc' as const
   static override props = { w: T.number, h: T.number, board: T.string, doc: T.string }
@@ -41,18 +42,64 @@ export class DocShapeUtil extends BaseBoxShapeUtil<DocShape> {
   }
 }
 
+/** Writes the markdown file through the dev server (vite.config.ts); hot reload then shows the new text. */
+function saveDoc(board: string, doc: string, text: string) {
+  return fetch(`/__doc/${board}/${doc}`, { method: 'PUT', body: text })
+}
+
 function DocCard({ shape }: { shape: DocShape }) {
   const editing = useIsEditing(shape.id)
-  const doc = boards[shape.props.board]?.docs.find((d) => d.id === shape.props.doc)
+  const { board, doc: id } = shape.props
+  const doc = boards[board]?.docs.find((d) => d.id === id)
+  const [draft, setDraft] = useState<string | null>(null) // raw markdown while the text is being edited
+  const stop = editing ? (e: { stopPropagation(): void }) => e.stopPropagation() : undefined
+
+  const save = async () => {
+    if (draft !== null && draft !== doc?.text) await saveDoc(board, id, draft)
+    setDraft(null)
+  }
+  // Clicking away from the card ends editing: keep what was typed.
+  useEffect(() => {
+    if (!editing && draft !== null) void save()
+  }, [editing]) // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <div className="doc" data-interactive={editing}>
-      <div className="doc-bar">{shape.props.doc}.md</div>
-      {doc ? (
-        <div className="doc-body" onPointerDown={editing ? (e) => e.stopPropagation() : undefined}>
+      <div className="doc-bar" onPointerDown={stop}>
+        <span>{id}.md</span>
+        {editing && doc && (
+          draft === null ? (
+            <button onClick={() => setDraft(doc.text)}>Edit</button>
+          ) : (
+            <span>
+              <button onClick={() => setDraft(null)}>Cancel</button>
+              <button className="primary" onClick={() => void save()}>Save</button>
+            </span>
+          )
+        )}
+      </div>
+      {!doc ? (
+        <div className="doc-body doc-missing">Doc “{id}.md” no longer exists. Delete this shape.</div>
+      ) : draft !== null ? (
+        <textarea
+          className="doc-edit"
+          value={draft}
+          autoFocus
+          spellCheck={false}
+          onChange={(e) => setDraft(e.target.value)}
+          onPointerDown={stop}
+          onKeyDown={(e) => {
+            e.stopPropagation() // keep tldraw shortcuts out of the text
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+              e.preventDefault()
+              void save()
+            }
+          }}
+        />
+      ) : (
+        <div className="doc-body" onPointerDown={stop}>
           <Markdown remarkPlugins={[remarkGfm]}>{doc.text}</Markdown>
         </div>
-      ) : (
-        <div className="doc-body doc-missing">Doc “{shape.props.doc}.md” no longer exists. Delete this shape.</div>
       )}
     </div>
   )

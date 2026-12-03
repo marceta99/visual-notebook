@@ -61,7 +61,38 @@ function boardStore(): Plugin {
   }
 }
 
+// Dev-only: PUT /__doc/<key>/<doc> overwrites an existing src/boards/<key>/docs/<doc>.md (edited on the doc card).
+// ponytail: last write wins; if an agent edits the same file meanwhile, one of the edits is lost.
+function docStore(): Plugin {
+  return {
+    name: 'doc-store',
+    configureServer(server) {
+      server.middlewares.use('/__doc', (req, res) => {
+        const parts = (req.url ?? '').split('?')[0].slice(1).split('/')
+        const doc = parts.pop() ?? ''
+        const key = parts.join('/')
+        const file = join(server.config.root, 'src/boards', key, 'docs', doc + '.md')
+        if (req.method !== 'PUT') {
+          res.statusCode = 405
+          return res.end()
+        }
+        if (!BOARD_KEY.test(key) || !/^[\w-]+$/.test(doc) || !existsSync(file)) {
+          res.statusCode = 404
+          return res.end()
+        }
+        const chunks: Buffer[] = []
+        req.on('data', (c) => chunks.push(c))
+        req.on('end', () => {
+          writeFileSync(file, Buffer.concat(chunks))
+          res.statusCode = 204
+          res.end()
+        })
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), boardStore()],
+  plugins: [react(), boardStore(), docStore()],
   server: { port: 5000, strictPort: true },
 })
