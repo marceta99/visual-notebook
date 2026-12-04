@@ -65,7 +65,8 @@ The user picks the style per request. When they do not say, ask before writing, 
 
 | Style | Use | Library |
 |---|---|---|
-| Plain 2D | sequence, ER, gantt, timeline, simple flowchart | Mermaid (`src/mermaid.tsx`) or `src/diagram.tsx` |
+| Plain 2D | sequence, ER, gantt, timeline, simple flowchart | Mermaid (`src/mermaid.tsx`) |
+| Plain 2D with Custom Claude SVG | drawings no library does: data structures (B-tree), memory/disk pages, custom layouts | `src/diagram.tsx` (`Diagram`, `Box`, `Arrow`, `Note`); example: `src/boards/databases/indexes/scenes/` |
 | 2D with icons | architecture, request paths, service maps | React Flow (`src/flow.tsx`) + Iconify |
 | Data chart | bar / line / pie, before vs after | Recharts (import directly) |
 | 3D with icons | animated flows, packets moving between nodes | kit + `IconSprite` |
