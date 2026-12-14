@@ -1,7 +1,8 @@
 import type { ComponentType } from 'react'
 import type { SceneProps, Step, Vec3 } from './kit'
 
-export type ProjectMeta = { title: string; description: string }
+/** `featureOrder: 'title'` lists features by title (1., 2., … 10.) instead of newest first. */
+export type ProjectMeta = { title: string; description: string; featureOrder?: 'title' }
 export type FeatureMeta = ProjectMeta & { created: string }
 
 export type SceneModule = {
@@ -57,4 +58,8 @@ export const projects = () => Object.values(boards).filter((b) => !b.key.include
 export const featuresOf = (project: string) =>
   Object.values(boards)
     .filter((b) => b.project === project && b.key !== project)
-    .sort((a, b) => (b.created ?? '').localeCompare(a.created ?? '') || a.title.localeCompare(b.title))
+    .sort((a, b) =>
+      boards[project]?.featureOrder === 'title'
+        ? a.title.localeCompare(b.title, undefined, { numeric: true })
+        : (b.created ?? '').localeCompare(a.created ?? '') || a.title.localeCompare(b.title),
+    )

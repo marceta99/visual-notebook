@@ -33,7 +33,7 @@ npm run dev     # http://localhost:5000
 
 ```
 src/boards/<project>/
-  meta.ts               { title, description }
+  meta.ts               { title, description, featureOrder? }  ('title' = list features 1., 2., … instead of newest first)
   board.json            project whiteboard state, written by the app
   scenes/  docs/        same as a feature (optional)
   <feature>/
