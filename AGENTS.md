@@ -67,6 +67,7 @@ The user picks the style per request. When they do not say, ask before writing, 
 |---|---|---|
 | Plain 2D | sequence, ER, gantt, timeline, simple flowchart | Mermaid (`src/mermaid.tsx`) |
 | Plain 2D with Custom Claude SVG | drawings no library does: data structures (B-tree), memory/disk pages, custom layouts | `src/diagram.tsx` (`Diagram`, `Box`, `Arrow`, `Note`); example: `src/boards/databases/indexes/scenes/` |
+| SVG map with hover examples | a whole system or process on one static map: a card per part with one sentence, hover shows an example of its output | `src/hoverMap.tsx` (`Hover`, `Node`, `Zone`, `Flow`, `Title`, `Legend`); example: `examples/hover-map` |
 | 2D with icons | architecture, request paths, service maps | React Flow (`src/flow.tsx`) + Iconify |
 | Data chart | bar / line / pie, before vs after | Recharts (import directly) |
 | 3D with icons | animated flows, packets moving between nodes | kit + `IconSprite` |
@@ -105,6 +106,7 @@ A scene file that exports `diagram = true` renders HTML/SVG instead of three.js.
 - **Mermaid:** `<Mermaid code={codeForStep(step)} />`, where the scene builds the Mermaid code per step and highlights through `classDef`/`class` or a `rect` in sequence diagrams. Example: `examples/plain-2d`.
 - **Recharts:** import from `recharts`, set `isAnimationActive={false}`, and use the `palette` colours. Example: `examples/data-chart`.
 - **Custom SVG:** `src/diagram.tsx` has `Diagram` (the SVG root, scales to fit), `Box`, `Arrow` and `Note`.
+- **SVG map with hover examples:** `src/hoverMap.tsx`, always static. Put everything inside `<Diagram>` and `<Hover>` with the same `width`/`height`. Place cards with `col(i)` and one `y` per row, draw `Zone`s first, then `Flow`s, then `Node`s. `kind` picks the colour (rename it in the legend with `labels`), `desc` is one short sentence (about 4 lines fit), `m` is a short badge. Give each `Node` an `ex`: `out` is a real-looking example of what the part produces (3 to 6 short lines) and `what` is one sentence that explains it. Say in the subtitle when values are illustrative. Keep `Flow` labels off the cards (`at`). Example: `examples/hover-map`.
 
 ## Icons
 
